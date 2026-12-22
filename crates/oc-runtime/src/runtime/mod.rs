@@ -104,6 +104,9 @@ pub(crate) struct Inner {
     /// provider. The turn loop retries the SAME model on the next key and never
     /// advances `models.chain` (`turn/stream.rs`).
     pub(crate) key_pool: Arc<oc_llm::KeyPool>,
+    /// Prompt-cache keep-alive loops and in-flight request markers
+    /// (`turn/warming.rs`).
+    pub(crate) warming: Mutex<crate::turn::WarmingState>,
     pub(crate) tool_cancels: Mutex<HashMap<String, ToolCancelEntry>>,
     pub(crate) pending_permissions: Mutex<HashMap<String, usize>>,
     /// Last `observer.advised` enqueue time per session (`observer/advice.rs`).
@@ -141,6 +144,7 @@ impl Runtime {
                 subagents: Mutex::new(crate::subagent::SubagentState::default()),
                 model_health: oc_llm::ModelHealth::new(),
                 key_pool: oc_llm::KeyPool::new(),
+                warming: Mutex::new(crate::turn::WarmingState::default()),
                 tool_cancels: Mutex::new(HashMap::new()),
                 pending_permissions: Mutex::new(HashMap::new()),
                 observer_advised: Mutex::new(HashMap::new()),
@@ -541,6 +545,7 @@ impl Runtime {
             }
         }
         self.inner.actors.lock().expect("actor map").clear();
+        self.stop_all_warming();
         self.stop_observer();
     }
 

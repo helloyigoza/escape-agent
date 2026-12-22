@@ -63,16 +63,23 @@ fn classify_llm_error(error: oc_llm::LlmError) -> oc_llm::LlmError {
             message,
             retry_after_ms,
         } => {
-            let msg_kind = oc_llm::classify_provider_message(&message);
-            let mapped = if msg_kind == oc_llm::FailureKind::Unknown {
-                match status {
-                    401 | 403 => Some(oc_llm::FailureKind::Auth),
-                    429 => Some(oc_llm::FailureKind::RateLimit),
-                    408 | 425 | 500..=599 => Some(oc_llm::FailureKind::Transport),
-                    _ => None,
-                }
+            // The HTTP status is authoritative for credential failures: an
+            // OpenAI-compatible 401 body often carries
+            // `"type":"invalid_request_error"`, which must not hide the auth
+            // class (key rotation and the error surface both key off it).
+            let mapped = if matches!(status, 401 | 403) {
+                Some(oc_llm::FailureKind::Auth)
             } else {
-                Some(msg_kind)
+                let msg_kind = oc_llm::classify_provider_message(&message);
+                if msg_kind == oc_llm::FailureKind::Unknown {
+                    match status {
+                        429 => Some(oc_llm::FailureKind::RateLimit),
+                        408 | 425 | 500..=599 => Some(oc_llm::FailureKind::Transport),
+                        _ => None,
+                    }
+                } else {
+                    Some(msg_kind)
+                }
             };
             if let Some(kind) = mapped {
                 oc_llm::LlmError::Failure {
@@ -272,6 +279,11 @@ impl Runtime {
                 ..LlmOptions::default()
             },
         };
+        // Keep the provider prompt cache warm while a long tool or background
+        // build runs. The guard marks this request as in flight until the step
+        // attempt returns; a new request restarts the timer.
+        let _warming_guard =
+            self.begin_warming(session, &turn.info, &turn.directory, &base_request);
         let hook_owns_pool = self
             .inner
             .config
@@ -968,5 +980,24 @@ impl Runtime {
             },
         )
         .await
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::classify_llm_error;
+    use oc_llm::{FailureKind, LlmError};
+
+    #[test]
+    fn http_401_with_invalid_request_body_is_still_auth() {
+        let error = classify_llm_error(LlmError::Http {
+            status: 401,
+            message: r#"{"error":{"message":"Missing or invalid Authorization header. Expected: Bearer <api-key>","type":"invalid_request_error","code":null}}"#.to_owned(),
+            retry_after_ms: None,
+        });
+        match error {
+            LlmError::Failure { kind, .. } => assert_eq!(kind, FailureKind::Auth),
+            other => panic!("expected typed auth failure, got {other:?}"),
+        }
     }
 }

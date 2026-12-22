@@ -41,5 +41,7 @@ mod tools_goals;
 mod turn_budget;
 #[path = "runtime/turn_core.rs"]
 mod turn_core;
+#[path = "runtime/warming.rs"]
+mod warming;
 #[path = "runtime/write_budget.rs"]
 mod write_budget;

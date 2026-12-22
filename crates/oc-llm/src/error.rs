@@ -141,6 +141,10 @@ const MESSAGE_RULES: [(&[&str], FailureKind); 7] = [
     (
         &[
             "invalid api key",
+            "invalid_api_key",
+            "invalid authorization",
+            "missing authorization",
+            "authorization header",
             "unauthorized",
             "authentication",
             "permission denied",
@@ -511,6 +515,13 @@ mod tests {
         assert_eq!(
             classify_provider_message("permission denied for this key"),
             FailureKind::Auth
+        );
+        assert_eq!(
+            classify_provider_message(
+                r#"HTTP 401: {"error":{"message":"Missing or invalid Authorization header. Expected: Bearer <api-key>","type":"invalid_request_error","code":null}}"#
+            ),
+            FailureKind::Auth,
+            "an auth-header error must not be classified as invalid_request by its JSON error type"
         );
         assert_eq!(
             classify_provider_message("maximum context length exceeded"),

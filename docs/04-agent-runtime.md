@@ -115,6 +115,33 @@ memory block (ours) → goal block (ours) → per-session entries
 - Per-request splices (volatile) go through the `session.context` hook, not the
   prefix; anything that changes per step must not invalidate the cache.
 
+## Prompt-cache warming
+
+Providers such as Google Antigravity expire a prompt cache after a few minutes;
+a long tool call or background build leaves the next step with a cold prefix.
+When `warming` is enabled (`true` or `{prompt?, interval?, duration?}`), the
+runtime starts a keep-alive loop per root session after each real model request
+(`crates/oc-runtime/src/turn/warming.rs`):
+
+- The default prompt asks the model to reply `OK` without work or tools; the
+  default interval is `"auto"` (90% of the model's `settings.cache.ttl`, else 4
+  minutes) and the default window is 30 minutes after the last real request.
+  A model/provider `settings.cache.warming` overrides timing; `cache.ttl` feeds
+  auto timing. If the cache TTL already covers the window, auto warming is a
+  no-op.
+- A real request restarts the timer from when it was sent. The loop waits while
+  that request is still streaming; if it outlasts the cache TTL, warming stops
+  until the next real request.
+- A keep-alive clones the last request prefix (system, messages, tools, cache
+  key), appends the keep-alive user message, and streams the response without
+  writing any `session_message` row. Usage and cost are recorded on the session
+  and published as `session.usage.updated`.
+- A keep-alive that misses the cache (`cache.read < cache.write`) stops the
+  loop; providers that report no cache usage never count as a miss. Child
+  sessions are never warmed, and a deleted or moved session stops its loop.
+- `warming` is off by default, and invalid values fail closed with a warning
+  instead of failing the request.
+
 ## Tool loop rules
 
 - Tool defs are preserved even when `toolChoice: "none"` (max steps) so the

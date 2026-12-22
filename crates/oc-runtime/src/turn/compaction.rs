@@ -14,6 +14,7 @@ use serde_json::{Value, json};
 use crate::runtime::{CancelToken, Runtime, RuntimeError};
 use crate::subagent::settings::models_policy;
 
+use super::WarmingGuard;
 use super::types::ResolvedTurn;
 
 impl Runtime {
@@ -464,7 +465,8 @@ impl Runtime {
     /// overflows the context window. The shortened retry stays on the SAME
     /// candidate: the model did not fail, the prompt was too large.
     async fn compaction_attempt(&self, attempt: &CompactionAttempt<'_>) -> CompactionOutcome {
-        let (stream, credential) = match self.open_compaction_stream(attempt).await {
+        let (stream, credential, _warming_guard) = match self.open_compaction_stream(attempt).await
+        {
             Ok(opened) => opened,
             Err(outcome) => return *outcome,
         };
@@ -482,7 +484,14 @@ impl Runtime {
     async fn open_compaction_stream(
         &self,
         attempt: &CompactionAttempt<'_>,
-    ) -> Result<(oc_llm::LlmStream, Option<oc_llm::PoolKey>), Box<CompactionOutcome>> {
+    ) -> Result<
+        (
+            oc_llm::LlmStream,
+            Option<oc_llm::PoolKey>,
+            Option<WarmingGuard>,
+        ),
+        Box<CompactionOutcome>,
+    > {
         let CompactionAttempt {
             session,
             turn,
@@ -509,6 +518,7 @@ impl Runtime {
                 ..LlmOptions::default()
             },
         };
+        let warming_guard = self.begin_warming(session, &turn.info, &turn.directory, &request);
         let stream_result = tokio::select! {
             biased;
             () = cancel.cancelled() => None,
@@ -518,8 +528,9 @@ impl Runtime {
             return Err(Box::new(CompactionOutcome::Cancelled));
         };
         match stream_result {
-            Ok(stream) => Ok((stream, credential)),
+            Ok(stream) => Ok((stream, credential, warming_guard)),
             Err(error) if is_context_overflow_message(&error.to_string()) => {
+                drop(warming_guard);
                 self.retry_compaction_overflow(attempt, api_key, credential)
                     .await
             }
@@ -536,7 +547,14 @@ impl Runtime {
         attempt: &CompactionAttempt<'_>,
         api_key: Option<String>,
         credential: Option<oc_llm::PoolKey>,
-    ) -> Result<(oc_llm::LlmStream, Option<oc_llm::PoolKey>), Box<CompactionOutcome>> {
+    ) -> Result<
+        (
+            oc_llm::LlmStream,
+            Option<oc_llm::PoolKey>,
+            Option<WarmingGuard>,
+        ),
+        Box<CompactionOutcome>,
+    > {
         let CompactionAttempt {
             session,
             turn,
@@ -575,13 +593,14 @@ impl Runtime {
                 ..LlmOptions::default()
             },
         };
+        let warming_guard = self.begin_warming(session, &turn.info, &turn.directory, &retry);
         let retry_result = tokio::select! {
             biased;
             () = cancel.cancelled() => None,
             result = self.inner.model.stream(retry) => Some(result),
         };
         match retry_result {
-            Some(Ok(stream)) => Ok((stream, credential)),
+            Some(Ok(stream)) => Ok((stream, credential, warming_guard)),
             Some(Err(error)) => Err(Box::new(CompactionOutcome::Failed(compaction_failure(
                 Self::classify_compaction_open_error(&error),
                 credential,

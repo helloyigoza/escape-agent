@@ -88,7 +88,7 @@ Dropped with a warning (not an error): top-level `logLevel`, `server`,
 | `websearch` | false or `{provider}` | auto |
 | `plugins` | `(string\|{package,options?})[]` | none |
 | `worktree` | `{directory}` | — |
-| `warming` | bool or `{prompt?,interval?,duration?}` | false |
+| `warming` | bool or `{prompt?,interval?,duration?}` | false (semantics in [04](04-agent-runtime.md#prompt-cache-warming)) |
 | `providers` | map `Provider` | models.dev |
 | `experimental` | `{portable_shell_scanner?,todo?,background_compaction?,media_blob?,image_generate?,schedules?,subagent_depth?,location_idle_timeout?,policies?}` | mostly false; depth 1; idle 60 min |
 

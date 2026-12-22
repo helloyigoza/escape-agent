@@ -4,6 +4,8 @@ This document provides the technical status, architectural verification logs, an
 
 ## v0.3.0
 
+- **Prompt-cache warming** — `warming` config is now implemented (`crates/oc-runtime/src/turn/warming.rs`): root sessions receive transient keep-alive requests on the same cached prefix after the configured interval, wait for in-flight requests, record usage without writing message rows, and stop on cache misses, deletion, moves or expiry (`docs/04-agent-runtime.md#prompt-cache-warming`).
+- **Auth classification** — an HTTP 401/403 response is always classified as `auth` even when an OpenAI-compatible body carries `"type":"invalid_request_error"`; missing/invalid Authorization header text also maps to `auth`, so same-model key rotation handles the failure correctly.
 - **Stop / background children** — prompts queued for a background spawn before the actor starts are withdrawn by `interrupt` (`interrupt_before_a_background_child_starts_withdraws_its_prompt`, `crates/oc-runtime/tests/nested_spawn.rs`).
 - **Durable UI stop state** — the client keeps a per-session stop request (`requestStop`/`isStopRequested`) that survives stray `session.execution` / running events and clears on execution start or a terminal event; new client tests in `packages/client/test/solid-stop-request.test.ts`; UI patch `0006-stop-interrupt.patch` regenerated.
 - **Content-free box tool metadata** — `box_list`/`box_write` return summaries only; `box_read` keeps the body in its tool output, so box bodies no longer ride into metadata or prompt context.

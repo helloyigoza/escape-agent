@@ -30,10 +30,12 @@ mod stream;
 mod tools;
 mod types;
 mod verify;
+mod warming;
 
 pub(crate) use pressure::ContextPressure;
 pub(crate) use tools::report_tool_progress;
 pub(crate) use types::{PendingToolCall, ToolOutcome};
+pub(crate) use warming::{WarmingGuard, WarmingState};
 
 use stats::TurnStats;
 use types::ExecutionOutcome;

@@ -1,4 +1,6 @@
-# 27 — Provider key pools and key rotation
+# 27 — Provider key pools
+
+A provider may hold several credentials. When one key is exhausted, the runtime rotates to the next key on the **same** model. Model fallback stays disabled. User-facing setup: [providers](providers.md).
 
 Every provider may hold several credentials ("backup keys"). When one key is
 exhausted the runtime rotates to the next key **on the same model**; the model

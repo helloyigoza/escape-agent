@@ -1,4 +1,6 @@
-# Audit report — escape-agent harness
+# 22 — Audit report
+
+Historical verification audit of the workspace and wire compatibility. Later status lives in [18-status](18-status.md).
 
 Date: 2026-11-04. Scope: every crate in the workspace, plus wire compatibility
 against `../opencode/packages/client/src/promise/generated/types.ts`.

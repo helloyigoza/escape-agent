@@ -1,5 +1,7 @@
 # 10 — Plugins
 
+Plugins extend the server through a native host or a JS sidecar. The sidecar is a bridge, not a full Effect runtime.
+
 Upstream v2 plugins are in-process Effect/TypeScript modules: `Plugin.define({id,
 effect(ctx)})`, with live service objects, mutable transforms and hooks. That API
 cannot be reproduced in-process in Rust. We ship two plugin classes instead:

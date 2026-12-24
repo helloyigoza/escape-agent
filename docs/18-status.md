@@ -1,6 +1,6 @@
-# 18 — Implementation Status & Verification
+# 18 — Implementation status
 
-This document provides the technical status, architectural verification logs, and active roadmap for the Escape Agent (`opencode-rust`) workspace.
+This is the live verification log for Escape Agent `0.3.24`. It records what landed, what was measured, and what still answers `501` / `503`. It is a snapshot, not a tutorial. For a current test count, run `cargo test --workspace`.
 
 ## v0.3.0
 

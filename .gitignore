@@ -36,3 +36,7 @@ opencode-deploy-restart.sh
 session_audit_report.md
 session_audit_report.md.*
 .vscode/
+
+# Playwright demo scratch (published clips live in docs/demo/*.mp4)
+/docs/demo/raw/
+

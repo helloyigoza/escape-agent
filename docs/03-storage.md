@@ -1,4 +1,6 @@
-# 03 — Storage
+# 03 — Storage and crash recovery
+
+Sessions, messages, inbox rows, events, memory, goals, credentials, and lane tickets live in one SQLite file. The default path is `~/.local/share/escape-agent/escape.db`. Every durable boundary must survive `kill -9`.
 
 SQLite, one file, WAL. The schema mirrors upstream v2 where the wire depends on
 it; new tables are additive. The goal is byte-level compatibility with the

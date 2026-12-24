@@ -1,4 +1,6 @@
-# 28 — dsh alignment: reconstructability of the model request
+# 28 — DeepSeek Harness alignment
+
+What this project studied in DeepSeek Harness, the reconstructability invariant it adopted, and what it declined to copy.
 
 Design note. What we studied in DeepSeek Harness (dsh), the one invariant we
 adopted, the mechanisms it uses to enforce it, the gap this exposed in our turn

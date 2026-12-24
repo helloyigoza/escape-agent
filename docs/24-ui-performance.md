@@ -1,4 +1,6 @@
-# 24 — Web UI performance audit
+# 24 — Web UI performance
+
+Measured budgets for the served web client. Numbers name the command that produced them. Unmeasured values say so.
 
 Audit of the served web client, measured on the deployed `web/dist` on
 2026-11-07 (Linux x86_64, Release binary). Every number below names the command

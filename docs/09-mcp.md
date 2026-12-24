@@ -1,8 +1,6 @@
 # 09 — MCP
 
-Full client support: stdio, streamable HTTP, legacy HTTP+SSE (compat), and the
-inverted WebSocket "attached" transport. OAuth for remote servers. Tools,
-prompts and resources are exposed to the agent exactly like upstream.
+Escape Agent is an MCP client. It speaks stdio, streamable HTTP, legacy HTTP+SSE, and the attached WebSocket transport. Remote servers can use OAuth. Tools, prompts, and resources appear to the agent the same way upstream exposes them.
 
 ## Transports
 

@@ -1,4 +1,6 @@
-# 26 — Antigravity OAuth & Cloud Code Assist Gateway
+# 26 — Antigravity auth
+
+Native Google Antigravity OAuth, the multi-account pool, and the Cloud Code Assist gateway. This is separate from API-key providers such as Fireworks.
 
 Architecture and interface contract for `oc-antigravity`, the native Rust port of
 `opencode-antigravity-auth` for `opencode-rust`.

@@ -1,7 +1,6 @@
-# Vendored opencode web app
+# Vendored OpenCode web app
 
-Source snapshot of the upstream opencode frontend used by `ui/build.sh` and
-`ui/build.ps1`.
+Source snapshot of the upstream OpenCode frontend used by `ui/build.sh` and `ui/build.ps1`. Escape Agent edits this tree, then builds it into `web/dist`.
 
 - Upstream: <https://github.com/anomalyco/opencode>
 - Version: 2.2.0 (see [`UPSTREAM`](../UPSTREAM))

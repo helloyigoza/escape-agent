@@ -1,8 +1,6 @@
 # 06 — Permanent memory
 
-Memory is durable, project-scoped, and injected as a cache-stable instruction
-source. It is a SQLite feature, not a vector database: no embedding model runs
-by default, no extra process, no startup cost.
+Memory is durable, project-scoped, and injected as a cache-stable instruction source. It lives in SQLite with FTS5. No embedding model runs by default, so startup stays cheap. Settings → Memory is the user surface.
 
 ## Data model
 

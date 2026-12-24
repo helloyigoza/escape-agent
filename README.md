@@ -1,228 +1,344 @@
 <p align="center">
-  <img src="assets/logo.png" alt="Escape Agent Logo" width="128" />
+  <img src="assets/logo.png" alt="Escape Agent" width="128" />
 </p>
 
-# Escape Agent (`opencode-rust`)
+<h1 align="center">Escape Agent</h1>
 
-[English](#english) | [Türkçe](#türkçe)
+<p align="center">
+  A local Rust server and glass-themed web client for autonomous coding agents.<br />
+  Sessions, tools, subagents, memory, and an observer loop — in one binary.
+</p>
+
+<p align="center">
+  <a href="#english">English</a> · <a href="#türkçe">Türkçe</a>
+</p>
+
+<p align="center">
+  <img src="docs/demo/01-home-and-composer.png" alt="Escape Agent home and composer" width="920" />
+</p>
 
 ---
 
 <a name="english"></a>
 ## English
 
-### Overview
-**Escape Agent** is a high-performance, asynchronous Rust server and runtime designed for autonomous agent execution, interactive code assistance, and developer workflows. Built as a wire-compatible Rust reimplementation and extension of core OpenCode server protocols, it pairs a native Rust backend with a branded, glass-themed SolidJS web client.
+**Escape Agent** (`opencode-rust`) is a wire-compatible Rust reimplementation of the OpenCode server. It serves the branded SolidJS client, talks to model providers over streaming APIs, and runs the agent loop locally: tools, permissions, subagents, memory, goals, and crash-safe SQLite state.
 
-> **Status:** Active Developer Preview (Alpha). Core session lifecycle, tools, persistent memory, and observer loops are fully functional with 800+ automated tests. Advanced features (such as Code Mode, V1 session imports, and JS sidecar bridge execution) are under active development and return truthful 501/503 statuses.
+The default bind is `127.0.0.1:4096`. One process owns the HTTP API, the SSE event feed, the web UI, and the session runtime.
 
-### Key Capabilities & Highlights
-- **High-Performance Asynchronous Runtime**: Built on Tokio and Axum with zero `unsafe_code`, deterministic error handling, and crash-resilient persistence (survives process kills without state corruption).
-- **Multi-Agent Orchestration & Lanes**: Hierarchical subagent spawning, concurrency control, isolated workspaces, and execution lanes (`oc-lanes` / `oc-subagents`).
-- **Resilient Tool Sandbox**: Sandboxed execution of core engineering tools (`read`, `write`, `edit`, `patch`, `glob`, `grep`, `shell`) with strict input size enforcement and output limits.
-- **Protocol & Integration Support**:
-  - **MCP (Model Context Protocol)**: stdio, HTTP, and OAuth client support.
-  - **LSP (Language Server Protocol)**: Diagnostic integration and multi-language tool operations.
-  - **Plugins**: Extensible native host interface with JavaScript sidecar bridge contracts.
-- **Autonomous Memory & Observer Loop**:
-  - Persistent SQLite + FTS5 full-text search memory layer with auto-scribe capabilities.
-  - Goal-tracking and self-healing observer loops (`oc-observer`) to detect and recover from task stalls or loops.
-- **Tailored Modern Web UI**: Adapted from OpenCode's SolidJS client with custom Escape Agent aurora/glass aesthetics, integrated SSE streaming, and Playwright verification suites.
-- **Conflict-Free Storage**: Stores SQLite state in a dedicated directory (`~/.local/share/escape-agent/escape.db`), preventing database or migration collisions with upstream OpenCode.
+> **Status:** developer preview, version `0.3.24`. Session lifecycle, tools, memory, observer, subagents, MCP, and LSP are implemented. Unfinished surfaces (Code Mode, V1 import, JS sidecar execution) answer with honest `501` / `503` responses.
 
-### Workspace Architecture
-The project is organized as a modular Cargo workspace:
+### See it live
 
-| Crate | Purpose |
-|---|---|
-| [`oc-types`](crates/oc-types) | Core wire protocols, typed event payloads, and API domain types |
-| [`oc-store`](crates/oc-store) | SQLite-backed persistence, event log replay, and sequence allocation |
-| [`oc-config`](crates/oc-config) | Configuration discovery, JSONC parsing, layered merging, and permission rules |
-| [`oc-llm`](crates/oc-llm) | Streaming client integrations (OpenAI, Anthropic, Gemini, local providers) |
-| [`oc-tools`](crates/oc-tools) | Sandboxed filesystem, search, patch, and shell tool executors |
-| [`oc-runtime`](crates/oc-runtime) | Turn loop, actor sessions, prompt assembly, and auto-compaction |
-| [`oc-lanes`](crates/oc-lanes) | Task classification, queue scheduling, and execution lanes |
-| [`oc-subagents`](crates/oc-subagents) | Subagent lifecycle, permissions, and delegation hierarchy |
-| [`oc-memory`](crates/oc-memory) | SQLite + FTS long-term memory retrieval and auto-scribe engine |
-| [`oc-observer`](crates/oc-observer) | Expectation matching, goal tracking, and automated failure repair |
-| [`oc-mcp`](crates/oc-mcp) | Model Context Protocol client (stdio / HTTP / OAuth) |
-| [`oc-lsp`](crates/oc-lsp) | Language Server supervisor, diagnostics, and code intelligence |
-| [`oc-plugin`](crates/oc-plugin) | Native host and JS sidecar plugin runtime |
-| [`oc-pty`](crates/oc-pty) | Pseudo-terminal process daemon |
-| [`oc-server`](crates/oc-server) | Axum web server, HTTP REST endpoints, Server-Sent Events (SSE), and static asset hosting |
-| [`oc-cli`](crates/oc-cli) | Command-line interface and daemon supervisor (`opencode serve`) |
-| [`oc-testkit`](crates/oc-testkit) | Offline test fixtures, mock servers, and scenario harnesses |
+These clips were recorded with Playwright against a real server. The model is Fireworks **DeepSeek Flash Latest**. No API key is stored in this repository.
 
-### Documentation
-Detailed architecture and interface specifications are available in the [`docs/`](docs/README.md) directory:
-- [00 — Vision & Requirements](docs/00-vision.md)
-- [01 — Architecture & Crate Graph](docs/01-architecture.md)
-- [02 — Protocol, Envelopes & SSE](docs/02-protocol.md)
-- [03 — Storage & Crash Recovery](docs/03-storage.md)
-- [04 — Agent Runtime & Turn Loop](docs/04-agent-runtime.md)
-- [06 — Persistent Memory & Retrieval](docs/06-memory.md)
-- [08 — Goals & Observer Loop](docs/08-goals-observer.md)
-- [17 — Interfaces & Module Map](docs/17-interfaces.md)
-- [18 — Live Implementation Status](docs/18-status.md)
-- [20 — Engineering Guide](docs/20-handoff.md)
+**Home, composer, and model picker**
 
-### Prebuilt Binaries
+<video src="docs/demo/01-home-and-composer.mp4" controls muted playsinline poster="docs/demo/01-home-and-composer.png" width="920"></video>
 
-Ready-made builds are attached to [GitHub Releases](https://github.com/escape-system/escape-agent/releases)
-as `opencode-<version>-<os>-<arch>.tar.gz` plus a `.sha256` checksum sidecar; see
-[docs/23-release.md](docs/23-release.md) for the archive layout.
+[Download clip](docs/demo/01-home-and-composer.mp4)
 
-### Getting Started
+**A live model turn**
 
-#### Prerequisites
-- Rust (stable toolchain, 1.90+)
-- Bun (for building the web UI)
+<video src="docs/demo/02-live-llm-turn.mp4" controls muted playsinline poster="docs/demo/02-live-llm-turn.png" width="920"></video>
 
-#### Building and Running the Server
+[Download clip](docs/demo/02-live-llm-turn.mp4)
+
+**Subagent mode: `explore` lists the workspace crates**
+
+<video src="docs/demo/03-subagent-explore.mp4" controls muted playsinline poster="docs/demo/03-subagent-explore.png" width="920"></video>
+
+[Download clip](docs/demo/03-subagent-explore.mp4)
+
+**Coordinator mode: the `steward` lane organizer**
+
+<video src="docs/demo/04-coordinator-steward.mp4" controls muted playsinline poster="docs/demo/04-coordinator-steward.png" width="920"></video>
+
+[Download clip](docs/demo/04-coordinator-steward.mp4)
+
+**Observer, subagents, models, and memory in Settings**
+
+<video src="docs/demo/05-observer-and-settings.mp4" controls muted playsinline poster="docs/demo/05-observer-and-settings.png" width="920"></video>
+
+[Download clip](docs/demo/05-observer-and-settings.mp4)
+
+How the clips were made: [docs/demos.md](docs/demos.md).
+
+### What you get
+
+- **One binary, one origin.** `opencode serve` hosts the JSON API, SSE, WebSocket PTY, and the web app together.
+- **A real agent loop.** Prompts land in a durable inbox, the session actor streams the model, tools run under permissions, and terminal events publish only after commit.
+- **Subagents with a tree.** The primary agent can spawn `general`, `explore`, `ui`, or `docs`. Children can nest up to the configured depth. Siblings can message each other. The session header shows the live tree.
+- **A coordinator template.** `steward` is a project agent that owns the cargo lane: it serializes build and test work and does not edit files.
+- **An observer.** A separate model watches terse flight strips, tracks goals, and can repair a stuck session. Settings → Observer is the control plane.
+- **Memory that stays local.** SQLite + FTS5, optional auto-scribe, secret rejection, project scope.
+- **Providers without putting keys in config.** Connect a catalog provider with an environment variable or a stored credential. Several keys per provider rotate on the same model.
+- **Crash-safe storage.** State lives in `~/.local/share/escape-agent/escape.db`, separate from upstream OpenCode.
+
+### Quick start
+
+You need Rust 1.90+ and Bun.
+
 ```sh
-# Build the workspace
-cargo build
+# 1. Build the web client into web/dist
+bash ui/build.sh
 
-# Start the server on default port 4096
-cargo run -p oc-cli -- serve --port 4096
-
-# Test server health and event stream
-curl -s http://127.0.0.1:4096/api/info
-curl -N http://127.0.0.1:4096/api/event
+# 2. Build and start the server
+cargo build -p oc-cli --bin opencode
+./target/debug/opencode serve --port 4096
 ```
 
-To run with authentication:
+Open [http://127.0.0.1:4096](http://127.0.0.1:4096).
+
+Connect a provider before the first prompt. Fireworks example:
+
 ```sh
-cargo run -p oc-cli -- serve --password secret
+export FIREWORKS_API_KEY=...   # never commit this
+./target/debug/opencode serve --port 4096
+```
+
+Then pick **DeepSeek Flash Latest** in the composer, or set:
+
+```json
+{
+  "model": "fireworks-ai/accounts/fireworks/routers/deepseek-flash-latest"
+}
+```
+
+Full walkthrough: [docs/getting-started.md](docs/getting-started.md) · providers: [docs/providers.md](docs/providers.md).
+
+Password-protected serve:
+
+```sh
+./target/debug/opencode serve --password secret
 curl -s -u opencode:secret http://127.0.0.1:4096/api/info
 ```
 
-#### Building the Web UI
-```sh
-ui/build.sh          # Linux/macOS
-# or ui/build.ps1    # Windows
-```
-The compiled UI assets are written to `web/dist` and automatically served by `oc-server`.
+### Everyday use
 
-#### Testing & Verification
-```sh
-# Run workspace unit and integration tests (800+ tests)
-cargo test --workspace
+| You want to… | Where |
+|---|---|
+| Start a chat | Home → **+** / New session |
+| Switch model | Composer chip, or Settings → Models |
+| Spawn a helper | Ask the primary agent to call `subagent` |
+| Watch children | Session header → Subagents tree |
+| Tune the observer | Settings → Observer |
+| Inspect memory | Settings → Memory |
+| See build queues | Settings → Lanes |
 
-# Linting and formatting checks
-cargo clippy --workspace --all-targets -- -D warnings
+Agent roles:
+
+| Agent | Mode | Job |
+|---|---|---|
+| `engineer` | primary, default | Implements changes |
+| `architect` | primary | Design notes, no code edits |
+| `review` | primary | Read-only review and build gates |
+| `general` | subagent, default child | Full tools |
+| `explore` | subagent | Read-only search and navigation |
+| `ui` | subagent | `ui/**` and `web/**` |
+| `docs` | subagent | `docs/**`, `README.md`, `AGENTS.md` |
+| `steward` | project template | Cargo-lane coordinator |
+
+Details: [docs/user-guide.md](docs/user-guide.md).
+
+### Architecture
+
+One process. Optional sidecars only for MCP, LSP, and JS plugins.
+
+| Crate | Role |
+|---|---|
+| [`oc-server`](crates/oc-server) | Axum HTTP, SSE, auth, static UI |
+| [`oc-runtime`](crates/oc-runtime) | Session actors, turn loop, prompt assembly |
+| [`oc-llm`](crates/oc-llm) | Catalog and streaming providers |
+| [`oc-tools`](crates/oc-tools) | Read, write, edit, patch, search, shell, `code_map` |
+| [`oc-store`](crates/oc-store) | SQLite WAL, event log, crash recovery |
+| [`oc-subagents`](crates/oc-subagents) | Tree policy, spawn limits, sibling messages |
+| [`oc-observer`](crates/oc-observer) | Flight strips, goals, repairs |
+| [`oc-memory`](crates/oc-memory) | FTS memory and scribe |
+| [`oc-lanes`](crates/oc-lanes) | Build/test queues |
+| [`oc-cli`](crates/oc-cli) | `opencode serve`, `run`, `auth` |
+
+The numbered design docs live in [`docs/`](docs/README.md). Start with [getting started](docs/getting-started.md), then [architecture](docs/01-architecture.md).
+
+### Verify
+
+```sh
 cargo fmt --all --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
 ```
+
+Tests are offline: temp directories, temp SQLite, fake providers. No API keys.
+
+### Release
+
+A `vX.Y.Z` tag publishes GitHub Release archives. The tag must match `[workspace.package] version`. See [docs/23-release.md](docs/23-release.md).
+
+Prebuilt archives, when published, are named `opencode-<version>-<os>-<arch>.tar.gz` with a `.sha256` sidecar.
 
 ### License
-This project is licensed under the [MIT License](LICENSE). Portions of the web UI and wire contracts are adapted from [OpenCode](https://github.com/opencode-ai/opencode) under the MIT License.
+
+MIT. See [LICENSE](LICENSE). The web client and wire contracts include MIT-licensed work adapted from [OpenCode](https://github.com/opencode-ai/opencode).
 
 ---
 
 <a name="türkçe"></a>
 ## Türkçe
 
-### Genel Bakış
-**Escape Agent**, otonom yazılım geliştirme ajanları, etkileşimli kod asistanları ve geliştirici iş akışları için tasarlanmış yüksek performanslı, asenkron bir Rust sunucusu ve çalışma zamanıdır (runtime). Temel OpenCode sunucu protokollerinin wire-uyumlu, bellek güvenli ve modüler bir Rust uygulamasıdır; koyu/cam (aurora/glass) temalı SolidJS web arayüzü ile birlikte çalışır.
+**Escape Agent** (`opencode-rust`), OpenCode sunucusunun wire-uyumlu Rust uygulamasıdır. Cam temalı SolidJS istemcisini sunar, model sağlayıcılarına akar ve ajan döngüsünü yerelde çalıştırır: araçlar, izinler, alt ajanlar, bellek, hedefler ve çökmelere dayanıklı SQLite durumu.
 
-> **Durum:** Geliştirici Önizlemesi (Alfa). Oturum yaşam döngüsü, araçlar, kalıcı bellek ve gözlemci döngüleri 800+ otomatik test ile doğrulanmış olarak çalışmaktadır. Henüz tamamlanmamış gelişmiş özellikler (Code Mode, V1 oturum aktarımı, JS sidecar bridge çalıştırması vb.) aktif geliştirme aşamasındadır ve gerçeğe uygun şekilde 501/503 yanıtları döndürür.
+Varsayılan adres `127.0.0.1:4096`. Tek süreç HTTP API’yi, SSE olay akışını, web arayüzünü ve oturum runtime’ını birlikte tutar.
 
-### Temel Özellikler ve Yetenekler
-- **Yüksek Performanslı Asenkron Mimari**: Tokio ve Axum üzerine kurulu; `unsafe_code` içermeyen, deterministik hata yönetimi sunan ve ani süreç sonlandırmalarına (`kill -9`) karşı dayanıklı kalıcılık mimarisi.
-- **Çoklu Ajan ve Kulvar (Lanes) Yönetimi**: Alt ajanların hiyerarşik yönetimi, iş parçacığı/görev kulvarları (`oc-lanes`), eşzamanlılık kontrolü ve izole çalışma alanları.
-- **Güvenli Araç Yürütme (Tools)**: Kod okuma, yazma, akıllı düzenleme (edit/patch), dosya arama (glob/grep) ve kabuk komutları için boyut kotalı ve güvenli araç altyapısı.
-- **Protokol ve Genişleme Desteği**:
-  - **MCP (Model Context Protocol)**: stdio, HTTP ve OAuth desteği.
-  - **LSP (Language Server Protocol)**: Dil sunucusu gözetimi, tanılama ve kod zekası.
-  - **Eklenti (Plugin) Sistemi**: Yerel Rust arayüzü ve JavaScript yan süreç (sidecar) köprü sözleşmeleri.
-- **Kalıcı Bellek ve Gözlemci Döngüsü (Memory & Observer)**:
-  - SQLite + FTS5 tam metin aramalı uzun vadeli bellek ve otomatik kayıt (auto-scribe) yeteneği.
-  - Görev kilitlenmelerini, döngüleri ve hataları tespit edip kendi kendini onaran gözlemci döngüsü (`oc-observer`).
-- **Özelleştirilmiş Modern Web Arayüzü**: OpenCode SolidJS istemcisi temel alınarak hazırlanan Escape Agent aurora/cam temalı arayüz, SSE üzerinden canlı akış ve Playwright testleri.
-- **Çakışmasız Veri Depolama**: Varsayılan SQLite veritabanı ayrılmış bir dizinde (`~/.local/share/escape-agent/escape.db`) saklanır; upstream OpenCode şemalarıyla çakışma yaşanmaz.
+> **Durum:** geliştirici önizlemesi, sürüm `0.3.24`. Oturum yaşam döngüsü, araçlar, bellek, gözlemci, alt ajanlar, MCP ve LSP uygulanmıştır. Bitmeyen yüzeyler (Code Mode, V1 içe aktarma, JS sidecar çalıştırma) dürüst `501` / `503` döner.
 
-### Modüler Crate Mimarisi
+### Canlı görünüm
 
-| Crate | Açıklama |
-|---|---|
-| [`oc-types`](crates/oc-types) | Protokol veri modelleri, tiplenmiş olay yükleri ve API tanımları |
-| [`oc-store`](crates/oc-store) | SQLite kalıcılık katmanı, olay günlüğü ve sıra yönetimi |
-| [`oc-config`](crates/oc-config) | Konfigürasyon yönetimi, JSONC ayrıştırma ve izin hiyerarşisi |
-| [`oc-llm`](crates/oc-llm) | LLM sağlayıcı entegrasyonları (OpenAI, Anthropic, Gemini vb.) |
-| [`oc-tools`](crates/oc-tools) | Dosya sistemi, düzenleme, arama ve kabuk yürütücüleri |
-| [`oc-runtime`](crates/oc-runtime) | Oturum aktörleri, tur döngüsü, prompt montajı ve mesaj sıkıştırma |
-| [`oc-lanes`](crates/oc-lanes) | Görev sınıflandırma, kuyruk yönetimi ve yürütme kulvarları |
-| [`oc-subagents`](crates/oc-subagents) | Alt ajan yaşam döngüsü, yetki denetimi ve delegasyon |
-| [`oc-memory`](crates/oc-memory) | SQLite + FTS bellek arama ve otomatik hafıza kaydı |
-| [`oc-observer`](crates/oc-observer) | Beklenti denetimi, hedef takibi ve otomatik onarım mekanizması |
-| [`oc-mcp`](crates/oc-mcp) | Model Context Protocol istemcisi (stdio / HTTP / OAuth) |
-| [`oc-lsp`](crates/oc-lsp) | Dil sunucusu gözetimi, tanılama ve kod zekası |
-| [`oc-plugin`](crates/oc-plugin) | Yerel ve JS yan süreç tabanlı eklenti çalışma zamanı |
-| [`oc-pty`](crates/oc-pty) | Sözde terminal (PTY) süreç yönetimi |
-| [`oc-server`](crates/oc-server) | Axum tabanlı HTTP sunucusu, SSE akışı ve statik web sunumu |
-| [`oc-cli`](crates/oc-cli) | Komut satırı arayüzü ve sunucu başlatıcı (`opencode serve`) |
-| [`oc-testkit`](crates/oc-testkit) | Çevrimdışı test araçları, sahte sunucular ve senaryo testleri |
+Bu klipler Playwright ile gerçek bir sunucuya karşı kaydedildi. Model: Fireworks **DeepSeek Flash Latest**. Bu depoda API anahtarı yoktur.
 
-### Detaylı Dokümantasyon
-Mimarinin derinlemesine incelendiği teknik şartnameler [`docs/`](docs/README.md) dizininde yer almaktadır:
-- [00 — Vizyon ve Gereksinimler](docs/00-vision.md)
-- [01 — Mimari ve Crate Grafiği](docs/01-architecture.md)
-- [02 — Protokol ve SSE Arayüzü](docs/02-protocol.md)
-- [03 — Kalıcı Depolama ve Kurtarma](docs/03-storage.md)
-- [04 — Ajan Çalışma Zamanı (Runtime)](docs/04-agent-runtime.md)
-- [06 — Kalıcı Bellek Katmanı](docs/06-memory.md)
-- [08 — Hedefler ve Gözlemci Döngüsü](docs/08-goals-observer.md)
-- [17 — Arayüzler ve Modül Haritası](docs/17-interfaces.md)
-- [18 — Güncel Uygulama Durumu](docs/18-status.md)
-- [20 — Mühendislik Rehberi](docs/20-handoff.md)
+**Ana sayfa, composer ve model seçici**
 
-### Hazır Derlenmiş Paketler
+<video src="docs/demo/01-home-and-composer.mp4" controls muted playsinline poster="docs/demo/01-home-and-composer.png" width="920"></video>
 
-Hazır derlenmiş sürümler [GitHub Releases](https://github.com/escape-system/escape-agent/releases)
-sayfasında `opencode-<sürüm>-<işletim sistemi>-<mimari>.tar.gz` ve `.sha256` sağlama toplamı
-dosyasıyla yayınlanır; arşiv düzeni için [docs/23-release.md](docs/23-release.md).
+[Klibi indir](docs/demo/01-home-and-composer.mp4)
 
-### Başlarken
+**Canlı model turu**
 
-#### Gereksinimler
-- Rust (güncel stable sürüm, 1.90+)
-- Bun (Web arayüzünü derlemek için)
+<video src="docs/demo/02-live-llm-turn.mp4" controls muted playsinline poster="docs/demo/02-live-llm-turn.png" width="920"></video>
 
-#### Sunucuyu Derleme ve Çalıştırma
+[Klibi indir](docs/demo/02-live-llm-turn.mp4)
+
+**Alt ajan modu: `explore` crate listesini çıkarır**
+
+<video src="docs/demo/03-subagent-explore.mp4" controls muted playsinline poster="docs/demo/03-subagent-explore.png" width="920"></video>
+
+[Klibi indir](docs/demo/03-subagent-explore.mp4)
+
+**Koordinatör modu: `steward` kulvar düzenleyicisi**
+
+<video src="docs/demo/04-coordinator-steward.mp4" controls muted playsinline poster="docs/demo/04-coordinator-steward.png" width="920"></video>
+
+[Klibi indir](docs/demo/04-coordinator-steward.mp4)
+
+**Ayarlar’da gözlemci, alt ajanlar, modeller ve bellek**
+
+<video src="docs/demo/05-observer-and-settings.mp4" controls muted playsinline poster="docs/demo/05-observer-and-settings.png" width="920"></video>
+
+[Klibi indir](docs/demo/05-observer-and-settings.mp4)
+
+Kayıt yöntemi: [docs/demos.md](docs/demos.md).
+
+### Ne sunar
+
+- **Tek ikili, tek origin.** `opencode serve` JSON API, SSE, WebSocket PTY ve web uygulamasını birlikte barındırır.
+- **Gerçek ajan döngüsü.** Prompt kalıcı inbox’a yazılır, oturum aktörü modeli akar, araçlar izinle çalışır, terminal olayları yalnızca commit’ten sonra yayınlanır.
+- **Ağaçlı alt ajanlar.** Birincil ajan `general`, `explore`, `ui` veya `docs` başlatabilir. Çocuklar yapılandırılan derinliğe kadar iç içe geçebilir. Kardeşler birbirine mesaj atabilir. Oturum başlığı canlı ağacı gösterir.
+- **Koordinatör şablonu.** `steward`, cargo kulvarının sahibidir: derleme ve testi sıraya alır, dosya düzenlemez.
+- **Gözlemci.** Ayrı bir model kısa uçuş şeritlerini izler, hedefleri takip eder, takılan oturumu onarabilir. Kontrol düzlemi Ayarlar → Observer’dır.
+- **Yerelde kalan bellek.** SQLite + FTS5, isteğe bağlı auto-scribe, sır reddi, proje kapsamı.
+- **Anahtarı config’e yazmadan sağlayıcı.** Katalog sağlayıcısını ortam değişkeni veya saklanan kimlik bilgisiyle bağlayın. Sağlayıcı başına birden fazla anahtar aynı modelde döner.
+- **Çökmelere dayanıklı depolama.** Durum `~/.local/share/escape-agent/escape.db` içindedir; upstream OpenCode ile çakışmaz.
+
+### Hızlı başlangıç
+
+Rust 1.90+ ve Bun gerekir.
+
 ```sh
-# Projeyi derleyin
-cargo build
+# 1. Web istemcisini web/dist içine derleyin
+bash ui/build.sh
 
-# Sunucuyu 4096 portunda başlatın
-cargo run -p oc-cli -- serve --port 4096
-
-# Bilgi ve SSE olay akışını test edin
-curl -s http://127.0.0.1:4096/api/info
-curl -N http://127.0.0.1:4096/api/event
+# 2. Sunucuyu derleyip başlatın
+cargo build -p oc-cli --bin opencode
+./target/debug/opencode serve --port 4096
 ```
 
-Parola korumalı çalıştırma:
+[http://127.0.0.1:4096](http://127.0.0.1:4096) adresini açın.
+
+İlk prompt’tan önce bir sağlayıcı bağlayın. Fireworks örneği:
+
 ```sh
-cargo run -p oc-cli -- serve --password secret
+export FIREWORKS_API_KEY=...   # bunu asla commit etmeyin
+./target/debug/opencode serve --port 4096
+```
+
+Composer’dan **DeepSeek Flash Latest** seçin veya şunu yazın:
+
+```json
+{
+  "model": "fireworks-ai/accounts/fireworks/routers/deepseek-flash-latest"
+}
+```
+
+Tam anlatım: [docs/getting-started.md](docs/getting-started.md) · sağlayıcılar: [docs/providers.md](docs/providers.md).
+
+Parola korumalı çalıştırma:
+
+```sh
+./target/debug/opencode serve --password secret
 curl -s -u opencode:secret http://127.0.0.1:4096/api/info
 ```
 
-#### Web Arayüzünü Derleme
-```sh
-ui/build.sh          # Linux/macOS
-# veya ui/build.ps1  # Windows
-```
-Derlenen arayüz dosyaları `web/dist` içerisine aktarılır ve `oc-server` tarafından doğrudan sunulur.
+### Günlük kullanım
 
-#### Test ve Doğrulama
-```sh
-# Çalışma alanı birim ve entegrasyon testleri (800+ test)
-cargo test --workspace
+| Ne yapmak istiyorsunuz | Nereye |
+|---|---|
+| Sohbet başlatmak | Ana sayfa → **+** / New session |
+| Model değiştirmek | Composer çipi veya Ayarlar → Models |
+| Yardımcı başlatmak | Birincil ajandan `subagent` çağırmasını isteyin |
+| Çocukları izlemek | Oturum başlığı → Subagents ağacı |
+| Gözlemciyi ayarlamak | Ayarlar → Observer |
+| Belleği görmek | Ayarlar → Memory |
+| Derleme kuyruğunu görmek | Ayarlar → Lanes |
 
-# Biçimlendirme ve statik analiz kontrolleri
-cargo clippy --workspace --all-targets -- -D warnings
+Ajan rolleri:
+
+| Ajan | Kip | İş |
+|---|---|---|
+| `engineer` | birincil, varsayılan | Değişiklikleri uygular |
+| `architect` | birincil | Tasarım notu yazar, kod düzenlemez |
+| `review` | birincil | Salt okunur inceleme ve derleme kapıları |
+| `general` | alt ajan, varsayılan çocuk | Tam araç seti |
+| `explore` | alt ajan | Salt okunur arama ve gezinme |
+| `ui` | alt ajan | `ui/**` ve `web/**` |
+| `docs` | alt ajan | `docs/**`, `README.md`, `AGENTS.md` |
+| `steward` | proje şablonu | Cargo kulvarı koordinatörü |
+
+Ayrıntı: [docs/user-guide.md](docs/user-guide.md).
+
+### Mimari
+
+Tek süreç. MCP, LSP ve JS eklentileri için isteğe bağlı yan süreçler.
+
+| Crate | Görev |
+|---|---|
+| [`oc-server`](crates/oc-server) | Axum HTTP, SSE, kimlik doğrulama, statik UI |
+| [`oc-runtime`](crates/oc-runtime) | Oturum aktörleri, tur döngüsü, prompt montajı |
+| [`oc-llm`](crates/oc-llm) | Katalog ve akan sağlayıcılar |
+| [`oc-tools`](crates/oc-tools) | Okuma, yazma, düzenleme, arama, kabuk, `code_map` |
+| [`oc-store`](crates/oc-store) | SQLite WAL, olay günlüğü, çökme kurtarma |
+| [`oc-subagents`](crates/oc-subagents) | Ağaç politikası, spawn limitleri, kardeş mesajları |
+| [`oc-observer`](crates/oc-observer) | Uçuş şeritleri, hedefler, onarımlar |
+| [`oc-memory`](crates/oc-memory) | FTS bellek ve scribe |
+| [`oc-lanes`](crates/oc-lanes) | Derleme/test kuyrukları |
+| [`oc-cli`](crates/oc-cli) | `opencode serve`, `run`, `auth` |
+
+Numaralı tasarım belgeleri [`docs/`](docs/README.md) altındadır. [Başlarken](docs/getting-started.md) ile başlayın, ardından [mimari](docs/01-architecture.md).
+
+### Doğrulama
+
+```sh
 cargo fmt --all --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
 ```
+
+Testler çevrimdışıdır: geçici dizin, geçici SQLite, sahte sağlayıcı. API anahtarı yoktur.
+
+### Sürüm
+
+`vX.Y.Z` etiketi GitHub Release arşivlerini yayınlar. Etiket `[workspace.package] version` ile eşleşmelidir. Bkz. [docs/23-release.md](docs/23-release.md).
+
+Yayınlanan hazır arşivler `opencode-<sürüm>-<işletim sistemi>-<mimari>.tar.gz` ve `.sha256` yan dosyasıdır.
 
 ### Lisans
-Bu proje [MIT Lisansı](LICENSE) altında lisanslanmıştır. Web arayüzü ve protokol sözleşmelerinin ilgili kısımları MIT Lisansı kapsamında [OpenCode](https://github.com/opencode-ai/opencode) projesinden uyarlanmıştır.
+
+MIT. Bkz. [LICENSE](LICENSE). Web istemcisi ve wire sözleşmeleri, [OpenCode](https://github.com/opencode-ai/opencode) kaynaklı MIT lisanslı uyarlamalar içerir.

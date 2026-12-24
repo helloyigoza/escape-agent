@@ -1,9 +1,8 @@
-# 05 — Subagents, siblings and build lanes
+# 05 — Subagents, siblings, and build lanes
 
-Upstream v2 already has a `subagent` tool (renamed from `task`) and a session
-tree. It deliberately forbids nesting (depth default 1), gives children no way
-to talk to each other, and only lets a parent write into a **direct** child.
-This document replaces those limits with explicit policy.
+A session can spawn child sessions. This page is the policy: who may spawn, which model the child gets, how siblings talk, and how cargo work is queued. The session header tree is the user-facing view of the same rules.
+
+Upstream v2 already has a `subagent` tool and a session tree. It forbids nesting by default, gives children no sibling chat, and only lets a parent write into a direct child. This document replaces those limits with explicit policy.
 
 ## Session tree model
 

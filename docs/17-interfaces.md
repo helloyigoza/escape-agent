@@ -1,9 +1,8 @@
-# 17 — Phase 1/2 interface contracts (agent coordination)
+# 17 — Interface contracts
 
-This file exists so parallel workstreams do not invent conflicting APIs. It is
-authoritative for names and ownership; implementations may add methods but must
-not rename these. If an implementation must deviate, it reports the deviation
-in its handoff and updates this file.
+This file is the landed public API map. Parallel workstreams must not invent conflicting names. Implementations may add methods; they must not rename these. A deviation is reported in the handoff and this file is updated.
+
+After a crate lands, `cargo doc -p <crate> --no-deps` is the signature reference. The listings below are the coordination contract.
 
 ## Landed APIs — source is normative after landing
 

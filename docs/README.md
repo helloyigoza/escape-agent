@@ -1,57 +1,66 @@
-# opencode-rust — Documentation
+# Escape Agent documentation
 
-This directory is the source of truth for the Rust server port. It is written
-before code on purpose: the port is large, and every design decision below has a
-named owner, an invariant, and an acceptance check.
+This directory is the source of truth for the Rust server. Design is written first; code follows.
 
-Upstream reference: `../opencode` (opencode v2 rewrite — `packages/{schema,core,
-protocol,server,client,app}`). The port targets the **server** surface that the
-web client, CLI and TUI consume over HTTP/SSE/WebSocket. TUI rendering is out of
-scope; the TUI must keep working against our server.
+Two readers share these files:
 
-## Read in this order
+1. **Users and operators** — install, connect a model, run a session.
+2. **Engineers** — wire contracts, storage, runtime, and crate ownership.
+
+Wire compatibility is defined by the generated client types and `openapi.json`. When prose disagrees with those sources, the generated types win and the prose is fixed.
+
+## Start here
+
+| Doc | Why |
+|---|---|
+| [Getting started](getting-started.md) | Build, serve, connect a provider, send the first prompt |
+| [User guide](user-guide.md) | Sessions, agents, subagents, observer, settings |
+| [Providers](providers.md) | Keys, Fireworks, DeepSeek Flash Latest, model refs |
+| [Demos](demos.md) | Playwright clips embedded in the README |
+| [UI build](../ui/README.md) | Vendored SolidJS client |
+
+## Design set
+
+Read in this order when you change the server.
 
 | # | Doc | What it locks down |
-|---|-----|--------------------|
-| 00 | [vision](00-vision.md) | Scope, non-goals, product requirements, budgets |
-| 01 | [architecture](01-architecture.md) | Crate graph, processes, concurrency, data flow |
-| 02 | [protocol](02-protocol.md) | HTTP routes, envelopes, SSE, events, errors, compat |
-| 03 | [storage](03-storage.md) | SQLite schema, invariants, replay, crash recovery |
-| 04 | [agent runtime](04-agent-runtime.md) | Turn loop, prompt assembly, compaction, retries |
-| 05 | [subagents](05-subagents.md) | Models, siblings, spawning, writable sessions, lanes |
-| 06 | [memory](06-memory.md) | Permanent memory, retrieval, auto-scribe, self-skills |
-| 07 | [skills](07-skills.md) | On-disk format, discovery, self-authored skills |
-| 08 | [goals & observer](08-goals-observer.md) | Expectation contract, observer loop, repair |
-| 09 | [MCP](09-mcp.md) | stdio/HTTP/WS transports, OAuth, tool mapping |
-| 10 | [plugins](10-plugins.md) | Native host + JS sidecar, hooks, transforms, GUI |
-| 11 | [LSP](11-lsp.md) | Lazy servers, diagnostics, tools, eviction |
-| 12 | [tools](12-tools.md) | Tool contracts, expectations, truncation, lanes |
-| 13 | [UI](13-ui.md) | Static hosting, settings extensions, subagent UI |
-| 14 | [config & permissions](14-config-permissions.md) | Config keys, precedence, permission flow |
-| 15 | [performance](15-performance.md) | Budgets, hot paths, allocation rules |
-| 16 | [roadmap](16-roadmap.md) | Phases, parallel workstreams, acceptance |
-| 17 | [interfaces](17-interfaces.md) | Landed public APIs, ownership, agent coordination |
-| 18 | [status](18-status.md) | Live implementation snapshot and verification matrix |
-| 19 | [agentic integration](19-agentic-integration.md) | Memory/observer/subagents/lanes wiring plan |
-| 20 | [engineering guide](20-handoff.md) | Architecture state, configuration, and verification |
-| 21 | [grouping](21-grouping.md) | `metadata.group` label convention, rejected alternatives |
-| 22 | [audit report](22-audit-report.md) | Verification audit, defect resolutions and regression tests |
-| 23 | [release](23-release.md) | Tag-triggered builds, archive layout, version-must-match rule |
-| 24 | [UI performance](24-ui-performance.md) | Served web client audit, budgets, measured hot paths |
-| 25 | [context boxes](25-context-boxes.md) | Durable root-shared context, tool surface, expiry |
-| 26 | [Antigravity auth](26-antigravity-auth.md) | Native Google Antigravity OAuth, multi-account pool, Cloud Code gateway |
-| 27 | [key pool](27-key-pool.md) | Backup keys per provider, pool ordering, cooldowns, rotation seam |
-| 28 | [dsh alignment](28-dsh-alignment.md) | DeepSeek Harness invariant we adopted, mechanisms studied, what we declined |
-| 29 | [step budget](29-step-budget.md) | Deterministic step-budget extension policy, grants, observability |
+|---|---|---|
+| 00 | [Vision](00-vision.md) | Scope, non-goals, product requirements |
+| 01 | [Architecture](01-architecture.md) | Crate graph, processes, concurrency, data flow |
+| 02 | [Protocol](02-protocol.md) | HTTP routes, envelopes, SSE, events, errors |
+| 03 | [Storage](03-storage.md) | SQLite schema, replay, crash recovery |
+| 04 | [Agent runtime](04-agent-runtime.md) | Turn loop, prompt assembly, compaction |
+| 05 | [Subagents](05-subagents.md) | Tree, siblings, spawn policy, coordinator |
+| 06 | [Memory](06-memory.md) | Permanent memory, retrieval, auto-scribe |
+| 07 | [Skills](07-skills.md) | On-disk format, discovery, self-authored skills |
+| 08 | [Goals and observer](08-goals-observer.md) | Expectation contract, observer loop, repair |
+| 09 | [MCP](09-mcp.md) | Transports, OAuth, tool mapping |
+| 10 | [Plugins](10-plugins.md) | Native host and JS sidecar |
+| 11 | [LSP](11-lsp.md) | Lazy servers, diagnostics, tools |
+| 12 | [Tools](12-tools.md) | Tool contracts, truncation, lanes |
+| 13 | [UI](13-ui.md) | Static hosting, settings, session panels |
+| 14 | [Config and permissions](14-config-permissions.md) | Keys, precedence, permission flow |
+| 15 | [Performance](15-performance.md) | Budgets and hot paths |
+| 16 | [Roadmap](16-roadmap.md) | Phases and acceptance |
+| 17 | [Interfaces](17-interfaces.md) | Landed public APIs and ownership |
+| 18 | [Status](18-status.md) | Implementation snapshot |
+| 19 | [Agentic integration](19-agentic-integration.md) | Memory, observer, subagents, lanes |
+| 20 | [Engineering guide](20-handoff.md) | Workflows and pitfalls |
+| 21 | [Grouping](21-grouping.md) | `metadata.group` labels |
+| 22 | [Audit report](22-audit-report.md) | Defects and regression tests |
+| 23 | [Release](23-release.md) | Tags, archives, version match |
+| 24 | [UI performance](24-ui-performance.md) | Client budgets |
+| 25 | [Context boxes](25-context-boxes.md) | Root-shared durable context |
+| 26 | [Antigravity auth](26-antigravity-auth.md) | Google OAuth and account pool |
+| 27 | [Key pool](27-key-pool.md) | Backup keys and rotation |
+| 28 | [DSH alignment](28-dsh-alignment.md) | What was adopted from DeepSeek Harness |
+| 29 | [Step budget](29-step-budget.md) | Step grants and observability |
 
-## Rules that apply to every doc
+## Rules that apply to every design doc
 
-- Wire compatibility is defined by `../opencode/packages/protocol/openapi.json`
-  and `../opencode/packages/client/src/promise/generated/types.ts`, **not** by
-  this prose. When they disagree, the generated types win and this doc is fixed.
-- Optional fields are omitted, never `null` (Effect `optional()` semantics).
-- IDs are prefixed strings (`ses_`, `msg_`, `evt_`, `prt_`, `req_`); IDs are
-  opaque to clients and must never be re-derived except `evt_` → `msg_` for
-  event-backed messages.
-- No feature is "done" without a restart test: kill -9 the server mid-turn and
-  verify recovery from durable state.
+- Optional JSON fields are omitted, never `null`.
+- Timestamps are epoch milliseconds.
+- IDs are prefixed opaque strings (`ses_`, `msg_`, `evt_`).
+- A feature is not done until it survives `kill -9` at every durable boundary.
+- Terminal events publish only after commit.
+- Provider key material never enters the config document or a log line.

@@ -1,7 +1,6 @@
 # 15 — Performance and memory
 
-Budgets are release gates, not aspirations. Every number is measured by
-`oc-bench` on a Release build, warm cache, Windows 11 x64 and Linux x64.
+Budgets are release gates. `oc-bench` measures them on a Release build. A change that regresses idle RSS or the documented hot paths does not ship.
 
 CI runs the idle-RSS gate as a blocking step, so a PR that regresses that budget
 fails the build. The remaining budgets are measured by `oc-bench` on demand and

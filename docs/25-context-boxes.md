@@ -1,5 +1,7 @@
 # 25 — Context boxes
 
+Context boxes are durable working notes shared by a session or a session tree. Compaction can point at a box instead of restating it. Memory ([06](06-memory.md)) is a different store: retrieved facts, not explicit working context.
+
 Context boxes are durable, session- or session-tree-shared stores of working
 context (`scope = 'tree' | 'session'`, migration `0013_context_box_scope`; never
 project-scoped). They exist because compaction used to *replace* history with

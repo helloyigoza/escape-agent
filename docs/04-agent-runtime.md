@@ -1,7 +1,6 @@
 # 04 — Agent runtime
 
-Grounded in upstream v2 (`packages/core/src/session/**`). The Rust runtime keeps
-the observable semantics and drops the Effect fiber machinery.
+The runtime owns session actors and the turn loop. A prompt becomes a durable inbox row, the actor streams the model, tools run under permissions, and the execution settles. Observable semantics follow upstream v2; the Effect fiber machinery is gone.
 
 ## Session lifecycle
 

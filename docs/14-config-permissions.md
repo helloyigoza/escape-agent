@@ -1,8 +1,6 @@
 # 14 — Config and permissions
 
-Wire-compatible with upstream v2 config loading, including V1 alias
-translation. Existing user configs must keep their behavior; new keys are
-additive and namespaced.
+Config loading stays wire-compatible with upstream v2, including V1 aliases. Existing user configs keep their behavior. New keys are additive and namespaced. Provider keys do not belong in this document; see [providers](providers.md).
 
 ## Files and roots
 

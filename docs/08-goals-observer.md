@@ -1,8 +1,6 @@
 # 08 — Goals and the observer loop
 
-The observer is an LLM that supervises the whole session tree using **only
-terse flight strips**. It never reads transcripts by default, never sees tool
-arguments or outputs, and acts through the same command API as the UI.
+The observer is an LLM that supervises the session tree from terse flight strips. It does not read transcripts by default, does not see tool arguments or outputs, and acts through the same command API as the UI. Settings → Observer is the control plane.
 
 ## 1. Expectation contract
 

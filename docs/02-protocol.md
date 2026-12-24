@@ -1,5 +1,7 @@
 # 02 — HTTP protocol
 
+This is the landed HTTP, SSE, and WebSocket contract. Clients should treat the generated types as authoritative; this page explains the routes and the Rust-specific decisions.
+
 Normative sources, in priority order:
 
 1. `../opencode/packages/client/src/promise/generated/types.ts` (exact JSON).

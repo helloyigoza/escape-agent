@@ -1,4 +1,6 @@
-# 29 — Step budget extension
+# 29 — Step budget
+
+A turn has a step cap. When the cap is reached, a deterministic policy may grant more steps. The grant is recorded so a restart can rebuild the effective cap.
 
 A subagent at 49 of 50 steps with its tests unrun loses the whole turn; deciding
 whether to extend it by calling a model *in the stop path* would add a provider

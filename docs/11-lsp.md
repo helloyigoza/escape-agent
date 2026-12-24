@@ -1,7 +1,6 @@
 # 11 — LSP
 
-Upstream v2 has only LSP config/UI/events; the runtime was dropped in the
-rewrite. We implement it fresh, client-side, with RAM as a hard constraint.
+Language servers start lazily, on the first file of a language. Diagnostics and the `lsp` / `lsp_diagnostics` tools are available to the agent. RAM is a hard constraint: idle servers are evicted.
 
 ## Config
 

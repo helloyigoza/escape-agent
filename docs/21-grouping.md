@@ -1,5 +1,7 @@
 # 21 — Agent grouping (`metadata.group`)
 
+This page records a label convention for grouping sessions. It is design documentation. The binding part is what is deliberately not implemented.
+
 Status: **design decided, convention documented, nothing implemented.** This
 document adds no code path. Section [What is deliberately not
 implemented](#what-is-deliberately-not-implemented) is the binding part: the

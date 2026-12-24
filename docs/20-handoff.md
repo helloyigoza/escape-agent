@@ -1,12 +1,22 @@
-# 20 — Engineering & Integration Guide
+# 20 — Engineering guide
 
-This guide documents the runtime architecture, verified component state, and developer workflows for the Escape Agent (`opencode-rust`) workspace.
+This guide is for people changing the Escape Agent workspace. Read [getting started](getting-started.md) if you only want to run the server.
 
-Wire compatibility is defined by `../opencode/packages/protocol/openapi.json` and `../opencode/packages/client/src/promise/generated/types.ts`. The landed server is described in `docs/02-protocol.md`.
+Wire compatibility is defined by the generated client types and `openapi.json`. The landed HTTP surface is [02-protocol](02-protocol.md). Public crate APIs are [17-interfaces](17-interfaces.md).
+
+## How to work
+
+1. Read the design doc for the area you are changing.
+2. Keep wire shapes stable. Optional fields are omitted, never `null`.
+3. Run the crate gate while editing: `cargo fmt -p <crate>`, `cargo clippy -p <crate> --all-targets -- -D warnings`, `cargo test -p <crate>`.
+4. Run the workspace gate before a release: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`.
+5. Tests stay offline. No API keys.
+
+Do not record a workspace test total in this file. Run `cargo test --workspace` for the current number.
 
 ## Verified State
 
-- Workspace gate: `cargo fmt --all --check` clean, `cargo clippy --workspace --all-targets -- -D warnings` clean, `cargo test --workspace` reports **803 tests / 80 suites / 0 ignored / 0 failed**.
+- Workspace gates are `fmt`, `clippy -D warnings`, and `cargo test --workspace`.
 - The binary passes comprehensive smoke tests (UI, SSE, session CRUD, provider-less truthful failure, shell process/capture) plus `oc-cli`'s binary-level E2E suite **5/5** (text turn, read-tool turn, restart durability, static UI, permission prompt).
 - The codebase is modularized without changing public paths or wire envelopes (layout map in `docs/17-interfaces.md`). Compaction `keepID` is stored as top-level message data.
 - Live smoke previously passed **29/29** (auth P0, SSE filter, forms, shell,

@@ -1,9 +1,12 @@
 # 16 — Roadmap and parallel execution
 
-The port is executed in phases. Each phase ends with a runnable binary and a
-scenario test through HTTP; no phase ships stubs or fake successes.
+The port landed in phases. Each phase ended with a runnable binary and a
+scenario test through HTTP. Unfinished work still answers honest `501` / `503`.
 
-## Phase 0 — Docs and scaffold (current)
+Current product state is version `0.3.24`. The phases below are the historical
+plan; remaining gaps are listed in [18-status](18-status.md).
+
+## Phase 0 — Docs and scaffold (landed)
 
 - This docs set; `oc-types` skeleton with ID/event/error types; workspace with
   all crates building; CI (`fmt`, `clippy -D warnings`, `test`); `oc-bench`

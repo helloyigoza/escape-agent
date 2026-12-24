@@ -1,85 +1,65 @@
 # 00 — Vision and scope
 
-## What we are building
+Escape Agent is a local server for coding agents. One Rust binary, `opencode`, speaks the OpenCode v2 HTTP/SSE/WebSocket protocol and hosts the web client on the same origin.
 
-A single Rust binary `opencode` that is a drop-in **server** for the opencode
-web client, CLI and TUI:
+## What ships
 
-- HTTP JSON API + SSE event feed + WebSocket PTY attach, byte-compatible with
-  `protocol/openapi.json` and the generated client types.
-- Static hosting of the web UI on the same origin, SPA fallback, no TLS.
-- The full agentic runtime behind those routes: sessions, agents, providers,
-  tools, permissions, MCP, skills, commands, LSP, plugins, PTY, VCS, worktrees.
+- HTTP JSON API, SSE event feed, WebSocket PTY attach
+- Static hosting of the web UI, SPA fallback, no TLS
+- The agent runtime behind those routes: sessions, agents, providers, tools, permissions, MCP, skills, commands, LSP, plugins, PTY, VCS, worktrees
 
-It is **not** a rewrite of the upstream TUI/desktop app, and it does not keep
-the Effect runtime, the Bun server, the npm plugin supervisor or the Drizzle
-layer.
+The TUI is not rewritten. It must keep working against this server.
 
-## Hard requirements (from the product owner)
+This project does not keep the Effect runtime, the Bun server, the npm plugin supervisor, or the Drizzle layer.
 
-1. Fully agentic: permanent memory; the agent can author its own skills.
-2. A goal system supervised by an **observer loop** (an LLM) that also
-   supervises every agentic step, gets only terse summaries, and can repair
-   sessions.
-3. Full MCP, plugin, skill and LSP support.
+## Product requirements
+
+1. Permanent memory. The agent can author its own skills.
+2. A goal system supervised by an observer LLM. The observer sees terse step summaries and can repair sessions.
+3. MCP, plugins, skills, and LSP.
 4. Subagents:
-   - not tied to one model; the main agent may pick a different model per
-     subagent; a default subagent model is configurable;
-   - siblings can talk to each other; non-siblings cannot;
-   - subagents may spawn subagents when enabled, with a configurable depth limit;
-   - parent (and authorized ancestors) can write into subagent sessions;
-   - only the subagent's final output reaches the parent; details are pullable
-     through a summarizing tool.
-5. Observer receives compact flight strips — tool, rationale, expected seconds,
-   intervene-after seconds — sees grandchildren, and repairs the smallest
-   affected unit.
-6. Build/test contention (Rust) is solved by a **big-brother/little-brother**
-   model: a coordinator orders and serializes build/test lanes; siblings wait
-   for tickets instead of each running `cargo test`.
-7. Near-complete native opencode feature coverage.
-8. Performance and RAM are first-class: budgets in [15-performance](15-performance.md).
-9. Observer is an LLM model, can repair, and must notify every affected session
-   and the UI when it does.
+   - a spawn may pick a different model; a default subagent model is configurable
+   - siblings can talk; non-siblings cannot
+   - children may spawn children when enabled, with a depth limit
+   - a parent (and authorized ancestors) can write into child sessions
+   - only the child's final output reaches the parent; details are pullable through `digest`
+5. The observer receives flight strips — tool, rationale, expected seconds, intervene-after seconds — sees grandchildren, and repairs the smallest affected unit.
+6. Build/test contention is solved by lanes. A coordinator may order the queue; correctness does not depend on the coordinator.
+7. Near-complete native OpenCode feature coverage.
+8. Performance and RAM are first-class. Budgets live in [15-performance](15-performance.md).
+9. When the observer repairs, every affected session and the UI are notified.
 
 ## Design consequences
 
 | Requirement | Consequence |
 |---|---|
-| Permanent memory | SQLite + FTS5, not vector DB; memory injected as a cache-stable instruction source |
-| Observer supervises everything | One observer actor per root session, fed by an expectation registry, not by transcripts |
-| Terse observer input | Every tool call carries a mandatory `expectation` object; raw args/output are never sent to the observer |
-| Sibling-only chat | Session tree authorization enforced in one place (`SessionPolicy`), not per tool |
-| Subagent spawn limits | `depth` and `children` counters stored on the session row; no ancestor walks |
-| Writable child sessions | Generalized `post(session_id)` guarded by ancestry + role; upstream `parentID === caller` check is replaced |
-| Build contention | Command classifier + named lanes + filesystem locks; correctness does not depend on the LLM cooperating |
-| RAM | No JS runtime by default, no embedding model, lazy LSP, bounded caches, `mimalloc` |
+| Permanent memory | SQLite + FTS5; injected as a cache-stable instruction source |
+| Observer supervises | One observer actor per root session, fed by an expectation registry |
+| Terse observer input | Every tool call carries `expectation`; raw args and outputs stay out of the observer prompt |
+| Sibling-only chat | `SessionPolicy` is the single authorization point |
+| Spawn limits | `depth` and `child_count` live on the session row |
+| Writable children | `post(session_id)` checks ancestry and role |
+| Build contention | Classifier + named lanes + locks |
+| RAM | No JS runtime by default, lazy LSP, bounded caches |
 
-## Compatibility position
+## Compatibility
 
-- Target upstream v2 protocol (the `packages/protocol` rewrite). V1-only events
-  (`message.updated`, `message.part.*`) are not emitted. V1 config keys are
-  accepted and normalized on load.
-- Experimental routes are implemented only where the shipped web bundle or CLI
-  calls them. Route presence is cheap; we keep handlers stubbed with the exact
-  error shape where behavior is not yet implemented, but no route returns a
-  fake success.
-- Existing user data: we import upstream SQLite (v2) on first boot behind a
-  flag. V1 migration is out of scope for phase 1 and revisited in phase 5.
+- Target upstream v2. V1-only events are not emitted. V1 config keys are accepted and normalized on load.
+- Unimplemented routes answer honest `501` / `503`. No fake success.
+- Upstream v2 SQLite import is a flagged first-boot path. V1 migration is out of scope for the first phases.
 
 ## Non-goals
 
-- Desktop (Tauri) shell, GUI plugin sandbox, updater.
-- Workerd/Cloudflare deployment profile; the server is a local process.
-- Multi-tenant auth. One password, one user, loopback by default.
-- Reimplementing the TUI renderer.
+- Desktop (Tauri) shell, GUI plugin sandbox, updater
+- Workerd / Cloudflare deployment
+- Multi-tenant auth. One password, one user, loopback by default
+- Reimplementing the TUI renderer
 
 ## Definition of shipped
 
 A feature is shipped when all four hold:
 
-1. The route/event is byte-compatible (golden fixture test).
+1. The route or event is byte-compatible (golden fixture).
 2. The behavior survives restart at every durable boundary.
-3. The path has a measured idle-RSS and latency number in
-   [15-performance](15-performance.md).
-4. There is a scenario test that exercises it through HTTP, not a unit test of
-   an internal function.
+3. Idle RSS and latency are measured against [15-performance](15-performance.md).
+4. A scenario test exercises it through HTTP.

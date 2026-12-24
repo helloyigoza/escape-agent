@@ -1,7 +1,6 @@
 # 07 — Skills and commands
 
-Byte-compatible with upstream v2 skill discovery, plus agent-authored skills.
-A skill is **instructions**, never executable code.
+A skill is instructions, never executable code. Discovery stays byte-compatible with upstream v2. Agents may also author skills. Commands are markdown templates invoked from the composer slash menu.
 
 ## On-disk format
 

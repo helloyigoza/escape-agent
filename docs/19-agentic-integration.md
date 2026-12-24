@@ -1,7 +1,6 @@
-# 19 — Agentic integration plan (memory, observer, subagents)
+# 19 — Agentic integration
 
-This is the bridge from landed crates to a working agentic loop. It is the
-source of truth for the next wave; update it when the wiring lands.
+Memory, observer, subagents, and lanes are wired into the session runtime. This page records that wiring: what each crate owns, and how a turn reaches them.
 
 ## Landed pieces
 

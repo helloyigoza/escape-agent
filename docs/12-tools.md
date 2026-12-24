@@ -1,11 +1,11 @@
 # 12 — Tools
 
-Every tool is a JSON Schema function. Two rules are runtime-enforced:
+Tools are how the agent reads, edits, searches, and runs commands. Every tool is a JSON Schema function.
 
-1. **`expectation` is required** on every call (see [08](08-goals-observer.md)).
-   The runtime injects it into the schema and strips it before dispatch.
-2. **Output is truncated before it reaches the model.** The limit is part of the
-   contract and surfaced in `metadata`.
+Two rules are runtime-enforced:
+
+1. **`expectation` is required** on every call (see [08](08-goals-observer.md)). The runtime injects it into the schema and strips it before dispatch.
+2. **Output is truncated before it reaches the model.** The limit is part of the contract and surfaced in `metadata`.
 
 Tool ids, parameter names, error strings and result metadata matter: models are
 prompt-tuned to them and the web client renders by name.
